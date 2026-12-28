@@ -27,7 +27,12 @@ const DEFAULT_LOCATION = {
   lon: 76.2673 
 };
 
-const AUTO_SYNC_INTERVAL_MS = 60000; // 60 seconds background live auto-sync
+// Safe GA4 event/pageview helper
+function trackGA(type, name, params = {}) {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    window.gtag(type, name, params);
+  }
+}
 
 // Mouse-tracking glow effect for all widget panels
 function useMouseGlow() {
@@ -99,8 +104,13 @@ export default function Dashboard() {
 
   useMouseGlow();
 
-  // Auto detect accurate user location on initial app load
+  // Auto detect user location on initial load only if no location is already saved
   useEffect(() => {
+    try {
+      if (localStorage.getItem('nexus_location')) return;
+    } catch {
+      // ignore storage read errors
+    }
     async function initLocation() {
       const userLoc = await detectUserLocation();
       if (userLoc && userLoc.lat && userLoc.lon) {
@@ -115,6 +125,9 @@ export default function Dashboard() {
     const userLoc = await detectUserLocation();
     if (userLoc && userLoc.lat && userLoc.lon) {
       setLocation(userLoc);
+      trackGA('event', 'locate_me', { location_name: userLoc.name });
+    } else {
+      setLoading(false);
     }
   };
 
@@ -213,8 +226,8 @@ export default function Dashboard() {
     const descInfo = getWeatherDescription(weatherData.current.weather_code);
     const descText = descInfo?.desc || 'Live Conditions';
 
-    const pageTitle = `${temp}°C ${descText} in ${location.name} — NexusWX Telemetry`;
-    const pageDesc = `Current live weather in ${location.name}: ${temp}°C, ${descText} (Feels like ${feels}°C, Humidity ${humidity}%, Wind ${wind} km/h). 4-model ensemble forecast (ECMWF, GFS, JMA, ICON) & live radar.`;
+    const pageTitle = `${temp}°C ${descText} in ${location.name} — SweepWX / NexusWX`;
+    const pageDesc = `Live weather in ${location.name} on SweepWX (NexusWX): ${temp}°C, ${descText} (Feels like ${feels}°C, Humidity ${humidity}%, Wind ${wind} km/h). 4-model ensemble forecast & live radar.`;
 
     document.title = pageTitle;
 
@@ -227,6 +240,16 @@ export default function Dashboard() {
     let ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', pageDesc);
   }, [weatherData, location]);
+
+  // Track virtual pageviews in GA4 when switching between Dashboard and News Hub
+  useEffect(() => {
+    const pagePath = currentTab === 'News' ? '/news' : '/';
+    trackGA('event', 'page_view', {
+      page_title: currentTab === 'News' ? 'Weather News Hub — SweepWX / NexusWX' : document.title,
+      page_location: `${window.location.origin}${pagePath}`,
+      page_path: pagePath
+    });
+  }, [currentTab]);
 
   const searchTimeoutRef = useRef(null);
 
@@ -273,6 +296,10 @@ export default function Dashboard() {
     setSearchQuery('');
     setSearchResults([]);
     setShowRecents(false);
+    trackGA('event', 'select_location', {
+      location_name: newLoc.name,
+      country: newLoc.country || 'unknown'
+    });
   };
 
   if (loading && !weatherData) {
@@ -376,7 +403,10 @@ export default function Dashboard() {
                         fontFamily: 'var(--font-data)',
                         borderBottom: i < searchResults.length - 1 ? '1px solid rgba(255, 255, 255, 0.05)' : 'none'
                       }}
-                      onClick={() => handleSelectLocation(res)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleSelectLocation(res);
+                      }}
                       onMouseOver={(e) => {
                         e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.2)';
                         e.currentTarget.style.transform = 'translateX(2px)';
@@ -461,7 +491,10 @@ export default function Dashboard() {
             </button>
             <div 
               className="icon-btn" 
-              onClick={() => fetchData(location.lat, location.lon, false)} 
+              onClick={() => {
+                trackGA('event', 'manual_sync', { location_name: location.name });
+                fetchData(location.lat, location.lon, false);
+              }} 
               title="Manual Sync Telemetry"
               style={{ position: 'relative' }}
             >
@@ -474,7 +507,7 @@ export default function Dashboard() {
         {lastUpdated && currentTab === 'Home' && (
           <div style={{ 
             display: 'flex',
-            justify: 'space-between',
+            justifyContent: 'space-between',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: '16px',
@@ -565,7 +598,7 @@ export default function Dashboard() {
             </div>
 
             {/* Row 3: RadarMap (span 7), DailyForecast (span 5) */}
-            <div className="grid-r3-c1 animate-in delay-4">
+            <div id="radar" className="grid-r3-c1 animate-in delay-4">
               <ErrorBoundary>
                 <RadarMap 
                   lat={location.lat} 
@@ -584,17 +617,17 @@ export default function Dashboard() {
             </div>
 
             {/* Row 4: Smart Rain Predictor Widget (span 12) */}
-            <div className="grid-r4-c1 animate-in delay-5">
+            <div id="rain-predictor" className="grid-r4-c1 animate-in delay-5">
               <ErrorBoundary><WillItRainWidget hourlyData={weatherData?.hourly} /></ErrorBoundary>
             </div>
 
             {/* Row 5: Model Comparison (span 12) */}
-            <div className="grid-r4-c1 animate-in delay-5">
+            <div id="models" className="grid-r4-c1 animate-in delay-5">
               <ErrorBoundary><ModelComparison multiModel={weatherData?.multiModel} /></ErrorBoundary>
             </div>
 
             {/* Row 6: HomeNewsFeed (span 12) */}
-            <div className="grid-r4-c1 animate-in delay-5">
+            <div id="news" className="grid-r4-c1 animate-in delay-5">
               <ErrorBoundary><HomeNewsFeed location={location} /></ErrorBoundary>
             </div>
           </main>
@@ -618,11 +651,20 @@ export default function Dashboard() {
           flexWrap: 'wrap',
           gap: '12px'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <img src="/logo.svg" alt="NexusWX" style={{ width: '20px', height: '20px', borderRadius: '4px' }} />
-            <span className="font-data" style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.06em' }}>
-              NEXUSWX TELEMETRY // BUILT BY ALOYSIUS PATTATH
-            </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <img src="/logo.svg" alt="SweepWX / NexusWX" style={{ width: '20px', height: '20px', borderRadius: '4px' }} />
+              <h2 className="font-data" style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.06em' }}>
+                SWEEPWX // NEXUSWX TELEMETRY — BUILT BY ALOYSIUS PATTATH
+              </h2>
+            </div>
+            <nav aria-label="Footer navigation" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontFamily: 'var(--font-data)', fontSize: '11px' }}>
+              <a href="#radar" onClick={() => setCurrentTab('Home')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Live Radar</a>
+              <a href="#rain-predictor" onClick={() => setCurrentTab('Home')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Rain Predictor</a>
+              <a href="#models" onClick={() => setCurrentTab('Home')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Model Consensus</a>
+              <a href="#news" onClick={() => setCurrentTab('News')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Weather News</a>
+              <a href="/sitemap.xml" style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Sitemap</a>
+            </nav>
           </div>
 
           {/* Social Profile Links */}

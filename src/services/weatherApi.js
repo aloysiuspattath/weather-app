@@ -499,35 +499,42 @@ async function getIPLocation() {
  * Falls back to Open-Meteo Geocoding if Nominatim fails.
  */
 export async function searchLocations(query) {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
   try {
     // Detect if query looks like a pincode/ZIP (all digits, 4-6 chars)
-    const isPincode = /^\d{4,6}$/.test(query.trim());
+    const isPincode = /^\d{4,6}$/.test(trimmed);
 
-    // Use Nominatim for comprehensive search (supports pincodes, small towns, etc.)
+    // For normal city/town searches, prefer Open-Meteo Geocoding first (fast, CORS-safe, reliable)
+    if (!isPincode) {
+      const omResults = await searchLocationsOpenMeteo(trimmed);
+      if (omResults.length > 0) return omResults;
+    }
+
+    // Use Nominatim for pincodes or as fallback for small villages/landmarks
+    // Note: Do NOT set a custom User-Agent header in browser fetch (forbidden header in Fetch API).
     const nominatimParams = new URLSearchParams({
-      q: query,
       format: 'json',
       limit: '10',
       addressdetails: '1',
       'accept-language': 'en',
     });
-    // If it's a pincode, add postalcode-specific search
     if (isPincode) {
-      nominatimParams.set('postalcode', query.trim());
-      nominatimParams.delete('q');
+      nominatimParams.set('postalcode', trimmed);
+    } else {
+      nominatimParams.set('q', trimmed);
     }
 
     const nominatimUrl = `https://nominatim.openstreetmap.org/search?${nominatimParams}`;
-    const response = await fetch(nominatimUrl, {
-      headers: { 'User-Agent': 'NexusWX-WeatherApp/1.0' }
-    });
+    const response = await fetch(nominatimUrl);
 
     if (!response.ok) throw new Error('Nominatim request failed');
     const data = await response.json();
 
     if (data.length > 0) {
       return data.map(item => ({
-        name: item.address?.city || item.address?.town || item.address?.village 
+        name: item.address?.city || item.address?.town || item.address?.village
               || item.address?.suburb || item.address?.county || item.display_name.split(',')[0],
         admin1: item.address?.state || item.address?.state_district || '',
         country: item.address?.country || '',
@@ -537,11 +544,10 @@ export async function searchLocations(query) {
       }));
     }
 
-    // Fallback to Open-Meteo if Nominatim returns nothing
-    return await searchLocationsOpenMeteo(query);
+    return [];
   } catch (error) {
-    console.warn("Nominatim search failed, falling back to Open-Meteo:", error);
-    return await searchLocationsOpenMeteo(query);
+    console.warn("Primary location search failed, falling back to Open-Meteo:", error);
+    return await searchLocationsOpenMeteo(trimmed);
   }
 }
 
