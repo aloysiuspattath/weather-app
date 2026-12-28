@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   
-  <!-- Main Dashboard Overview (SweepWX / NexusWX) -->
+  <!-- Main Dashboard Overview (NexusWX) -->
   <url>
     <loc>https://weather.techfliq.com/</loc>
     <lastmod>2026-12-29</lastmod>
@@ -11,7 +11,7 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://weather.techfliq.com/og-image.svg</image:loc>
-      <image:title>SweepWX / NexusWX Live Weather Radar &amp; Telemetry Dashboard</image:title>
+      <image:title>NexusWX Live Weather Radar &amp; Telemetry Dashboard</image:title>
       <image:caption>Live weather station with multi-model consensus (ECMWF, GFS, JMA, ICON), satellite radar, precipitation probability, and severe hazard alerts.</image:caption>
     </image:image>
   </url>

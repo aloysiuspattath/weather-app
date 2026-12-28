@@ -226,8 +226,8 @@ export default function Dashboard() {
     const descInfo = getWeatherDescription(weatherData.current.weather_code);
     const descText = descInfo?.desc || 'Live Conditions';
 
-    const pageTitle = `${temp}°C ${descText} in ${location.name} — SweepWX / NexusWX`;
-    const pageDesc = `Live weather in ${location.name} on SweepWX (NexusWX): ${temp}°C, ${descText} (Feels like ${feels}°C, Humidity ${humidity}%, Wind ${wind} km/h). 4-model ensemble forecast & live radar.`;
+    const pageTitle = `${temp}°C ${descText} in ${location.name} — NexusWX Live Weather`;
+    const pageDesc = `Live weather forecast in ${location.name}: ${temp}°C, ${descText} (Feels like ${feels}°C, Humidity ${humidity}%, Wind ${wind} km/h). 4-model ensemble forecast & live radar.`;
 
     document.title = pageTitle;
 
@@ -245,7 +245,7 @@ export default function Dashboard() {
   useEffect(() => {
     const pagePath = currentTab === 'News' ? '/news' : '/';
     trackGA('event', 'page_view', {
-      page_title: currentTab === 'News' ? 'Weather News Hub — SweepWX / NexusWX' : document.title,
+      page_title: currentTab === 'News' ? 'Weather News Hub — NexusWX Live Weather' : document.title,
       page_location: `${window.location.origin}${pagePath}`,
       page_path: pagePath
     });
@@ -653,9 +653,9 @@ export default function Dashboard() {
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <img src="/logo.svg" alt="SweepWX / NexusWX" style={{ width: '20px', height: '20px', borderRadius: '4px' }} />
+              <img src="/logo.svg" alt="NexusWX" style={{ width: '20px', height: '20px', borderRadius: '4px' }} />
               <h2 className="font-data" style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.06em' }}>
-                SWEEPWX // NEXUSWX TELEMETRY — BUILT BY ALOYSIUS PATTATH
+                NEXUSWX LIVE WEATHER TELEMETRY // BUILT BY ALOYSIUS PATTATH
               </h2>
             </div>
             <nav aria-label="Footer navigation" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontFamily: 'var(--font-data)', fontSize: '11px' }}>

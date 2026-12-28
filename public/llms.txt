@@ -1,7 +1,7 @@
-# SweepWX / NexusWX Telemetry & Weather Intelligence Station
+# NexusWX Telemetry & Weather Intelligence Station
 > https://weather.techfliq.com/
 
-SweepWX (NexusWX) is a real-time meteorological telemetry web application providing multi-model weather forecasts, live satellite radar, flood risk advisories, air quality metrics, and regional weather news.
+NexusWX is a real-time meteorological telemetry web application providing multi-model weather forecasts, live satellite radar, flood risk advisories, air quality metrics, and regional weather news.
 
 ## Key System Features
 - **Multi-Model Consensus Forecasting**: Compares 4 global weather models (ECMWF HRES, GFS, JMA, ICON) for temperature, wind speed, and precipitation consensus.
