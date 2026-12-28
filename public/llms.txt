@@ -19,6 +19,11 @@ NexusWX is a real-time meteorological telemetry web application providing multi-
 - **Publisher & Maintainer**: Techfliq (https://techfliq.com)
 
 ## Full AI Documentation
+- [Weather Guides Hub](https://weather.techfliq.com/guides/)
+- [ECMWF vs GFS vs ICON vs JMA Guide](https://weather.techfliq.com/guides/how-weather-models-work/)
+- [Rain Probability vs Rainfall Rate Guide](https://weather.techfliq.com/guides/rain-probability-vs-rainfall-mm/)
+- [AQI & UV Index Safety Guide](https://weather.techfliq.com/guides/aqi-and-uv-index-explained/)
+- [Reading Weather Radar & Pressure Trends](https://weather.techfliq.com/guides/reading-weather-radar-and-alerts/)
 - [Full LLM Specification & API Schemas](https://weather.techfliq.com/llms-full.txt)
 - [XML Sitemap](https://weather.techfliq.com/sitemap.xml)
 - [Robots Directives](https://weather.techfliq.com/robots.txt)

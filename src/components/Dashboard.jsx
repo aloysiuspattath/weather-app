@@ -663,6 +663,7 @@ export default function Dashboard() {
               <a href="#rain-predictor" onClick={() => setCurrentTab('Home')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Rain Predictor</a>
               <a href="#models" onClick={() => setCurrentTab('Home')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Model Consensus</a>
               <a href="#news" onClick={() => setCurrentTab('News')} style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Weather News</a>
+              <a href="/guides/" style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Weather Guides</a>
               <a href="/sitemap.xml" style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>Sitemap</a>
             </nav>
           </div>

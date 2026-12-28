@@ -16,4 +16,36 @@
     </image:image>
   </url>
 
+  <!-- Global Weather Guides Hub -->
+  <url>
+    <loc>https://weather.techfliq.com/guides/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://weather.techfliq.com/guides/how-weather-models-work/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://weather.techfliq.com/guides/rain-probability-vs-rainfall-mm/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://weather.techfliq.com/guides/aqi-and-uv-index-explained/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://weather.techfliq.com/guides/reading-weather-radar-and-alerts/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
 </urlset>
